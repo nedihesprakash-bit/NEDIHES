@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% block title %}Overview{% endblock %}{% block crumb %}Overview{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">YOUR PEOPLE, AT A GLANCE</div><h1>Good evening, HR team <span class="wave">✦</span></h1><p>Here’s what’s happening across your organisation today.</p></div><a class="btn btn-primary" href="{{ url_for('employees') }}">＋ Add employee</a></div>
+<div class="stats-grid">
+  <article class="stat-card"><div class="stat-top"><span>Total employees</span><span class="stat-icon purple">♙</span></div><strong>{{ total }}</strong><small><span class="trend">●</span> People in your workspace</small><div class="stat-line purple-line"></div></article>
+  <article class="stat-card"><div class="stat-top"><span>Active employees</span><span class="stat-icon green">✓</span></div><strong>{{ active }}</strong><small>Currently active workforce</small><div class="stat-line green-line"></div></article>
+  <article class="stat-card"><div class="stat-top"><span>Departments</span><span class="stat-icon blue">▤</span></div><strong>{{ department_count }}</strong><small>Across your organisation</small><div class="stat-line blue-line"></div></article>
+  <article class="stat-card"><div class="stat-top"><span>Pending leave</span><span class="stat-icon orange">◷</span></div><strong>{{ pending }}</strong><small>Requests awaiting review</small><div class="stat-line orange-line"></div></article>
+</div>
+<div class="dashboard-grid">
+  <section class="panel"><div class="panel-heading"><div><h2>Department overview</h2><p>Employee distribution by department</p></div><a href="{{ url_for('employees') }}" class="text-link">View employees ↗</a></div>
+    {% if departments %}{% for department, count in departments %}<div class="dept-row"><div class="dept-name"><span class="dept-dot dot-{{ loop.index0 % 4 }}"></span>{{ department }}<b>{{ count }}</b></div><div class="progress"><span style="width:{{ (count / total * 100) if total else 0 }}%"></span></div></div>{% endfor %}{% else %}<div class="empty-state">No department data yet.</div>{% endif %}
+  </section>
+  <section class="panel"><div class="panel-heading"><div><h2>Leave requests</h2><p>Latest employee requests</p></div><a href="{{ url_for('leave') }}" class="text-link">View all ↗</a></div>
+    {% for item in latest_leaves %}<div class="activity-row"><div class="activity-avatar">{{ item.employee.name[:1] }}</div><div class="activity-info"><strong>{{ item.employee.name }}</strong><small>{{ item.leave_type }} · {{ item.days }} day{% if item.days != 1 %}s{% endif %}</small></div><span class="status status-{{ item.status|lower }}">{{ item.status }}</span></div>{% else %}<div class="empty-state">No leave requests yet.</div>{% endfor %}
+  </section>
+</div>
+<section class="panel recent-panel"><div class="panel-heading"><div><h2>Recently added employees</h2><p>Your latest additions to the team</p></div><a href="{{ url_for('employees') }}" class="text-link">All employees ↗</a></div>
+<div class="table-wrap"><table><thead><tr><th>EMPLOYEE</th><th>DEPARTMENT</th><th>DESIGNATION</th><th>JOINING DATE</th><th>STATUS</th></tr></thead><tbody>{% for person in recent %}<tr><td><div class="person-cell"><div class="avatar avatar-{{ loop.index0 % 4 }}">{{ person.name[:1] }}</div><div><strong>{{ person.name }}</strong><small>{{ person.employee_code }}</small></div></div></td><td>{{ person.department }}</td><td>{{ person.designation }}</td><td>{{ person.joining_date.strftime('%d %b %Y') }}</td><td><span class="status status-{{ person.employment_status|lower }}">{{ person.employment_status }}</span></td></tr>{% else %}<tr><td colspan="5" class="empty-state">No employees yet. Add your first employee to get started.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}
